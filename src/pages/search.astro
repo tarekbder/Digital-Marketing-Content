@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Search" description="Search the topic explainers and assessment pages.">
+  <header class="hero" slot="hero">
+    <div class="wrap">
+      <span class="tag">Search</span>
+      <h1>Search the site</h1>
+      <form class="search-page-form" action="/search/" method="get" role="search">
+        <input id="search-page-input" class="search-input" type="search" name="q" placeholder="e.g. positioning, CAC, journey" autocomplete="off" aria-label="Search topics and assessment" />
+      </form>
+      <p class="cap" id="search-page-meta">Covers topic explainers and assessment pages.</p>
+    </div>
+  </header>
+  <div id="search-page-results" class="sr-list" aria-live="polite"></div>
+
+  <script>
+    import { loadIndex, search, renderHit } from '../scripts/search';
+    const input = document.getElementById('search-page-input') as HTMLInputElement;
+    const list = document.getElementById('search-page-results')!;
+    const meta = document.getElementById('search-page-meta')!;
+
+    async function run() {
+      const q = input.value.trim();
+      const url = new URL(location.href);
+      if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+      if (q.length < 2) { list.innerHTML = ''; meta.textContent = 'Covers topic explainers and assessment pages.'; return; }
+      const hits = search(await loadIndex(), q);
+      meta.textContent = hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'} for “${q}”` : `No results for “${q}”`;
+      list.innerHTML = hits.map((h) => renderHit(h, q)).join('');
+    }
+
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    input.form!.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+    input.addEventListener('input', run);
+    run();
+    input.focus();
+  </script>
+</Base>

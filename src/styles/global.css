@@ -120,6 +120,42 @@ pre code { background: none; border: 0; padding: 0; white-space: pre-wrap; word-
 .mainnav a:hover { background: var(--lime); color: var(--on-accent); border-color: var(--lime); }
 .mainnav a[aria-current="page"] { background: var(--green); color: var(--on-accent); border-color: var(--green); }
 
+/* ============ Search ============ */
+.topsearch { position: relative; }
+.search-input {
+  font: 500 13px "DM Mono", monospace;
+  border: 1.5px solid var(--bar-text);
+  background: transparent;
+  color: var(--bar-text);
+  padding: 5px 11px;
+  width: 180px;
+  border-radius: 0;
+}
+.search-input::placeholder { color: var(--bar-text); opacity: .6; }
+.search-input:focus { background: var(--cream); color: var(--text); border-color: var(--green); outline: none; }
+.topsearch-results {
+  position: absolute; right: 0; top: calc(100% + 8px); width: min(420px, 92vw); max-height: 70vh; overflow: auto;
+  background: var(--paper); color: var(--text); border: 1.5px solid var(--line); box-shadow: 5px 5px 0 var(--purple); z-index: 30;
+}
+.sr-list { display: flex; flex-direction: column; }
+.sr-hit, .sr-all { display: block; padding: 10px 14px; text-decoration: none; color: var(--text); border-bottom: 1px solid var(--line); }
+.sr-hit:last-child { border-bottom: 0; }
+.sr-hit:hover, .sr-hit:focus, .sr-all:hover, .sr-all:focus { background: var(--lavender); outline: none; }
+.sr-kind { display: block; font: 500 11px "DM Mono", monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.sr-title { display: block; font-weight: 700; margin: 2px 0; }
+.sr-sep { color: var(--muted); font-weight: 400; }
+.sr-snip { display: block; font-size: 14px; color: var(--muted); }
+.sr-hit mark { background: var(--lime); color: var(--on-accent); padding: 0 2px; }
+.sr-all { font: 500 13px "DM Mono", monospace; border-bottom: 0; }
+.sr-empty { margin: 0; padding: 12px 14px; color: var(--muted); }
+.search-page-form { margin: 14px 0 6px; }
+.search-page-form .search-input { width: 100%; max-width: 560px; font-size: 16px; padding: 10px 14px; border-color: var(--line); color: var(--text); }
+.search-page-form .search-input::placeholder { color: var(--muted); }
+#search-page-results { margin: 24px 0; border: 1.5px solid var(--line); background: var(--paper); }
+#search-page-results:empty { display: none; }
+#search-page-results .sr-hit { padding: 14px 16px; }
+@media (max-width: 640px) { .search-input { width: 130px; } }
+
 /* ============ Hero ============ */
 .hero { border-bottom: 2px solid var(--line); padding: 38px 0 30px; background: var(--cream); }
 .hero p.lead { font-size: 18px; max-width: 680px; }
