@@ -44,6 +44,12 @@ const isActive = (href: string) => path.startsWith(href.replace(/\/$/, ''));
         <nav class="mainnav" aria-label="Main">
           {nav.map((n) => <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>)}
         </nav>
+        {path.replace(/\/$/, '') !== '/search' && (
+          <form class="topsearch" action="/search/" method="get" role="search">
+            <input id="topsearch-input" class="search-input" type="search" name="q" placeholder="Search…" autocomplete="off" aria-label="Search topics and assessment" aria-controls="topsearch-results" />
+            <div id="topsearch-results" class="topsearch-results sr-list" hidden></div>
+          </form>
+        )}
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle light or dark mode" title="Toggle light/dark">◐</button>
       </div>
     </header>
@@ -55,6 +61,41 @@ const isActive = (href: string) => path.startsWith(href.replace(/\/$/, ''));
       <div class="wrap">For educational purposes only · Created by Tarek from M_06 Digital Marketing &amp; Business Models materials · Progress is kept for this browser tab only</div>
     </footer>
     <script>
+      import { loadIndex, search, renderHit } from '../scripts/search';
+      const input = document.getElementById('topsearch-input') as HTMLInputElement | null;
+      const box = document.getElementById('topsearch-results');
+      if (input && box) {
+        const close = () => { box.hidden = true; };
+        const run = async () => {
+          const q = input.value.trim();
+          if (q.length < 2) return close();
+          const hits = search(await loadIndex(), q, 6);
+          if (input.value.trim() !== q) return;
+          box.innerHTML = hits.length
+            ? hits.map((h) => renderHit(h, q)).join('') + `<a class="sr-all" href="/search/?q=${encodeURIComponent(q)}">See all results →</a>`
+            : `<p class="sr-empty">No results for “${q.replace(/</g, '&lt;')}”</p>`;
+          box.hidden = false;
+        };
+        input.addEventListener('focus', () => { loadIndex(); if (input.value.trim().length > 1) run(); });
+        input.addEventListener('input', run);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { close(); input.blur(); }
+          if (e.key === 'ArrowDown') { e.preventDefault(); (box.querySelector('a') as HTMLElement | null)?.focus(); }
+        });
+        box.addEventListener('keydown', (e) => {
+          const links = [...box.querySelectorAll('a')] as HTMLElement[];
+          const i = links.indexOf(document.activeElement as HTMLElement);
+          if (e.key === 'ArrowDown') { e.preventDefault(); links[Math.min(i + 1, links.length - 1)]?.focus(); }
+          if (e.key === 'ArrowUp') { e.preventDefault(); i <= 0 ? input.focus() : links[i - 1].focus(); }
+          if (e.key === 'Escape') { close(); input.focus(); }
+        });
+        document.addEventListener('click', (e) => { if (!input.form!.contains(e.target as Node)) close(); });
+        document.addEventListener('keydown', (e) => {
+          const t = e.target as HTMLElement;
+          if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) { e.preventDefault(); input.focus(); }
+        });
+      }
+
       const btn = document.getElementById('theme-toggle');
       btn?.addEventListener('click', () => {
         const root = document.documentElement;
